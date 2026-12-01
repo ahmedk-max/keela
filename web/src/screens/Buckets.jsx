@@ -1,6 +1,7 @@
 import React from "react";
 import { LayoutGroup } from "framer-motion";
 import {
+  fundedAmount,
   contributionSummary,
   monthlyRequired,
   groupBuckets,
@@ -141,8 +142,7 @@ export function ContributionPlan({ data, onClose, onEdit }) {
       <details className="c-details">
         <summary>How it is calculated</summary>
         <p className="c-form-note">
-          Remaining targets divided by months to their deadlines, using current
-          balances. Due and overdue targets are needed now. Deposits and your
+          Remaining targets divided by months to their deadlines, using each bucket’s funding rule. Due and overdue targets are needed now. Deposits and your
           saved plan are shown separately.
         </p>
       </details>
@@ -197,6 +197,7 @@ function RestoreBucket({ g, nav }) {
   );
 }
 export function Buckets({ data, nav, sub, setSub }) {
+  const [countSpending, setCountSpending] = React.useState(goal.countSpending ?? isNew);
   const [plan, setPlan] = React.useState(false),
     [menu, setMenu] = React.useState(false);
   const menuDestination = React.useRef(null);
@@ -349,7 +350,7 @@ export function BucketDetail({ g, data, onClose, onMove, onEdit, onSwitch, onEnt
           ? (balance / g.allocated) * 100
           : 0
         : g.target
-          ? (balance / g.target) * 100
+          ? (fundedAmount(g) / g.target) * 100
           : 0;
   const series = balanceSeries(g),
     cf = data.cashflow;
@@ -709,7 +710,7 @@ export function EditBucketSheet({ goal, onClose, onSave, onArchive }) {
     (!date || /^\d{4}-(0[1-9]|1[0-2])$/.test(date)) &&
     (!plan || Number.isFinite(parseDecimal(plan)));
   return (
-    <Sheet title={isNew ? "New bucket" : "Bucket options"} onClose={onClose} draft={{ name, target, date, status, color, note, pinned, plan }}>
+    <Sheet title={isNew ? "New bucket" : "Bucket options"} onClose={onClose} draft={{ name, target, date, status, color, note, pinned, plan, countSpending }}>
       {(close) => (
         <>
           <Field
@@ -734,6 +735,10 @@ export function EditBucketSheet({ goal, onClose, onSave, onArchive }) {
               onChange={(e) => setDate(e.target.value)}
             />
           </div>
+          <SelectField label="Funding rule" value={countSpending ? "spend" : "refill"} onChange={(e) => setCountSpending(e.target.value === "spend")}>
+            <option value="spend">Count purchases toward target</option>
+            <option value="refill">Refill after spending</option>
+          </SelectField>
           <details className="c-form-options">
             <summary>Monthly plan, colour & other options</summary>
             <Field
@@ -753,10 +758,7 @@ export function EditBucketSheet({ goal, onClose, onSave, onArchive }) {
               <option value="completed">Funding finished</option>
               <option value="paused">Paused</option>
             </SelectField>
-            <p className="c-form-note">
-              Active funding includes replenishment. Used-up buckets appear in
-              Completed automatically.
-            </p>
+
             <label
               className="c-form-note"
               style={{
@@ -792,6 +794,7 @@ export function EditBucketSheet({ goal, onClose, onSave, onArchive }) {
                 color,
                 note: note.trim(),
                 pinned,
+                countSpending,
                 monthlyPlan: plan ? parseDecimal(plan) : null,
               });
               close();

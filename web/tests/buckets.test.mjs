@@ -45,6 +45,17 @@ test("active replenishment survives spending history and computes the required s
   assert.equal(s.remaining, 9530);
 });
 
+test("planned purchases preserve funding progress even when the available cash reaches zero", () => {
+  const g = goal({ target: 12000, allocated: 6000, spent: 0, countSpending: true });
+  for (const spent of [0, 2000, 6000]) {
+    const bucket = { ...g, spent };
+    assert.equal(balanceOf(bucket), 6000 - spent);
+    assert.equal(contributionSummary([bucket], cf).required, 667);
+  }
+  assert.equal(monthlyRequired({ ...g, allocated: 5000 }, cf), 778);
+  assert.equal(monthlyRequired({ ...g, allocated: 12000, spent: 12000 }, cf), 0);
+});
+
 test("requirements follow live balances and ignore personal plans and deposited totals", () => {
   const original = goal({
     monthlyPlan: 0,

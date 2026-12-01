@@ -252,6 +252,7 @@ export default function App() {
       color: f.color,
       note: f.note || null,
       pinned: f.pinned,
+      countSpending: f.countSpending,
       monthlyPlan: f.monthlyPlan,
     };
     await saveRecord(

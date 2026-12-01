@@ -1,6 +1,6 @@
-import { bucketPhase, roundMoney } from "./money.mjs";
+import { fundedAmount, bucketPhase, roundMoney } from "./money.mjs";
 
-export { bucketPhase };
+export { bucketPhase, fundedAmount };
 export const balanceOf = (g) => roundMoney((g.allocated || 0) - (g.spent || 0));
 export const phaseLabel = {
   active: "Active",
@@ -42,7 +42,7 @@ const monthIndex = (month) => {
 // null means a deadline is needed, not a zero funding requirement.
 export function monthlyRequired(g, cf) {
   if (bucketPhase(g) !== "active") return 0;
-  const remaining = Math.max(0, roundMoney((g.target || 0) - balanceOf(g)));
+  const remaining = Math.max(0, roundMoney((g.target || 0) - fundedAmount(g)));
   if (!remaining) return 0;
   const deadline = deadlineMonth(g.targetDate),
     start = deadlineMonth(cf.cycleStart);

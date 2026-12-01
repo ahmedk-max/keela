@@ -56,6 +56,7 @@ export function buildData(raw, today = new Date()) {
     allocated: g.allocated || 0,
     spent: g.spent || 0,
     status: g.status || 'active',
+    countSpending: !!g.countSpending,
     archived: !!g.archived, pinned: !!g.pinned, monthlyPlan: g.monthlyPlan ?? null,
     color: g.color || '#C4623A',
     code: codeFromName(g.name),

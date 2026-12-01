@@ -60,6 +60,7 @@ export interface Goal {
   targetDate?: string | null
   archived?: boolean
   pinned?: boolean
+  countSpending?: boolean
   monthlyPlan?: number | null
   icon?: string
   color?: string
