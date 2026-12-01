@@ -20,7 +20,7 @@ const cf = {
 };
 const goal = (patch = {}) => ({
   id: "reserve",
-  name: "Reserve",
+  name: "Emergency Fund",
   status: "active",
   target: 50000,
   allocated: 26889.29,
@@ -107,7 +107,7 @@ test("new empty buckets stay active; depletion completes and deposits reopen use
     "active",
   );
   assert.equal(
-    bucketPhase(goal({ allocated: 1000.0000000000001, spent: 1000 })),
+    bucketPhase(goal({ allocated: 1000.0000000000001, spent: 1000, status: "completed" })),
     "completed",
   );
 });
@@ -198,7 +198,7 @@ test("groups order lifecycle first, then pins, deadlines and names without mutat
     goal({ id: "ready", allocated: 50000, spent: 0 }),
     goal({ id: "used", status: "completed" }),
     goal({ id: "paused", status: "paused" }),
-    goal({ id: "done", allocated: 100, spent: 100 }),
+    goal({ id: "done", status: "completed", allocated: 100, spent: 100 }),
     goal({ id: "archive", archived: true }),
   ];
   const before = structuredClone(goals),
@@ -213,4 +213,16 @@ test("groups order lifecycle first, then pins, deadlines and names without mutat
   );
   assert.equal(groups.flatMap((g) => g.goals).length, 8);
   assert.deepEqual(goals, before);
+});
+
+test("20k target with one payday left uses each bucket's funding rule", () => {
+  const g = goal({ name: "Marriage", target: 20000, allocated: 10000, spent: 5000, targetDate: "2026-10" });
+  const emergency = { ...g, name: "Emergency Fund" };
+  assert.equal(balanceOf(g), 5000);
+  assert.equal(monthlyRequired(g, cf), 10000);
+  assert.equal(monthlyRequired(emergency, cf), 15000);
+  assert.equal(contributionSummary([g, emergency], cf).required, 25000);
+  assert.equal(monthlyRequired({ ...g, allocated: 20000 }, cf), 0);
+  assert.equal(monthlyRequired({ ...emergency, spent: 10000 }, cf), 20000);
+  assert.equal(monthlyRequired({ ...g, countSpending: false }, cf), 15000);
 });

@@ -1,3 +1,4 @@
+import { countsPurchases } from "../lib/money.mjs";
 import React from "react";
 import { LayoutGroup } from "framer-motion";
 import {
@@ -197,7 +198,6 @@ function RestoreBucket({ g, nav }) {
   );
 }
 export function Buckets({ data, nav, sub, setSub }) {
-  const [countSpending, setCountSpending] = React.useState(goal.countSpending ?? isNew);
   const [plan, setPlan] = React.useState(false),
     [menu, setMenu] = React.useState(false);
   const menuDestination = React.useRef(null);
@@ -345,7 +345,7 @@ export function BucketDetail({ g, data, onClose, onMove, onEdit, onSwitch, onEnt
   const pct =
     phase === "completed"
       ? 100
-      : inuse
+      : inuse && !countsPurchases(g)
         ? g.allocated
           ? (balance / g.allocated) * 100
           : 0
@@ -384,7 +384,7 @@ export function BucketDetail({ g, data, onClose, onMove, onEdit, onSwitch, onEnt
         ring={
           <MetricRing
             pct={pct}
-            caption={phase === "completed" ? "used" : inuse ? "left" : "funded"}
+            caption={phase === "completed" ? "used" : inuse && !countsPurchases(g) ? "left" : "funded"}
             dark
             color={inuse ? th.green : g.color}
           />
@@ -697,6 +697,8 @@ export function EditBucketSheet({ goal, onClose, onSave, onArchive }) {
       goal.target ? String(goal.target) : "",
     ),
     [date, setDate] = React.useState(goal.targetDate || "");
+  const [rule, setCountSpending] = React.useState(goal.countSpending);
+  const countSpending = countsPurchases({ name, countSpending: rule });
   const [status, setStatus] = React.useState(goal.status || "active"),
     [color, setColor] = React.useState(goal.color || SWATCHES[0]),
     [note, setNote] = React.useState(goal.note || ""),

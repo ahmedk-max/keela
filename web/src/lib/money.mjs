@@ -25,14 +25,17 @@ export function validDate(value) {
   const d = new Date(value + "T12:00:00Z");
   return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === value;
 }
+export function countsPurchases(g) {
+  return g.countSpending ?? !(/\bemergency\b|طوارئ/i.test(g.name || ""));
+}
 export function fundedAmount(g) {
-  return roundMoney((g.allocated || 0) - (g.countSpending ? 0 : (g.spent || 0)));
+  return roundMoney((g.allocated || 0) - (countsPurchases(g) ? 0 : (g.spent || 0)));
 }
 /** @returns {import('./types').BucketPhase} */
 export function bucketPhase(g) {
   if (g.archived) return "archived";
   const balance = roundMoney((g.allocated || 0) - (g.spent || 0));
-  if (balance === 0 && (g.spent || 0) > 0 && (!g.countSpending || fundedAmount(g) >= g.target || g.status === "completed")) return "completed";
+  if (balance === 0 && (g.spent || 0) > 0 && (fundedAmount(g) >= g.target || g.status === "completed")) return "completed";
   if (g.status === "paused") return "paused";
   // An active goal can need replenishing after spending. Its funding intent
   // takes precedence over its activity history (e.g. an emergency fund).

@@ -4,7 +4,7 @@ import { MOTION, EASE } from "./motion";
 import { Mark, Ring, Icons, StackedBar } from "./primitives";
 import { useTheme } from "../lib/theme";
 import { fmt, fmtDay } from "../lib/format";
-import { roundMoney } from "../lib/money.mjs";
+import { countsPurchases, fundedAmount, roundMoney } from "../lib/money.mjs";
 import {
   balanceOf,
   bucketPhase,
@@ -308,12 +308,12 @@ export function BucketRow({
     0,
     Math.min(
       100,
-      used
+      used && !countsPurchases(g)
         ? g.allocated
           ? (balance / g.allocated) * 100
           : 0
         : g.target
-          ? (balance / g.target) * 100
+          ? (fundedAmount(g) / g.target) * 100
           : 0,
     ),
   );
@@ -369,7 +369,7 @@ export function BucketRow({
                   : ""
                 : phase === "completed"
                   ? `${fmt(g.spent)} spent`
-                  : `of ${fmt(g.target)}`}
+                  : `${fmt(fundedAmount(g))} of ${fmt(g.target)} funded`}
             </span>
           </span>
         </span>
